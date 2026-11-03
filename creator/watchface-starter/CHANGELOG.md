@@ -1,0 +1,72 @@
+# Changelog — BHUVI watch face (Venu 3 / Venu 3S)
+
+Versions are what goes in the Connect IQ *App Version* field. Git tags mark released code
+(`v1.4.0` = the preserved baseline: `git checkout v1.4.0` returns to it at any time).
+
+## [Unreleased] — 1.4.1 (branch `feature/v1.4.1-dial-refinement`)
+In progress. Visual refinement only; see issue tracker.
+
+## [1.4.0] — 2026-11-03 (tag `v1.4.0`, commit 88b11bf)
+Baseline preserved before 1.4.1. Installed as a beta on the owner's Venu 3.
+
+### Added
+- **Dial Texture** (off by default): Mottled washi, Snowfall, Birch bark. One RGB565-dithered
+  PNG per pattern and screen (`tools/make_textures.py`, baked at Bold).
+- **Texture Strength**: Subtle / Medium (default) / Strong / Bold, applied at draw time with a
+  `drawBitmap2` tint.
+- **Hour Markers** (off by default): slim faceted batons in the hand metal, doubled at 12;
+  the title moves under the 12 baton.
+- **Date Style**: Classic gold frame (default) / Steel bevel / White date wheel / Frameless.
+- **Battery Reserve Gauge** (off by default): arc between 7 and 8; hand follows battery %,
+  plus an hours-left figure from `batteryInDays`.
+
+### Notes
+- Always-on keeps markers, date and gauge; drops the seconds hand and the texture (Garmin's
+  10% lit-pixel rule). Measured 8.3–8.7% with everything on.
+- All options off is pixel-identical to 1.3.2.
+
+## [1.3.2] — 2026-11-03 (commit c2b57ed)
+- Seconds hand and centre cap follow Hand Color (a fixed blue-grey read lavender beside gold).
+- Silver retuned to a neutral steel and made the default Hand Color.
+
+## [1.3.1]
+- Hour and minute hands 40% narrower.
+- Always-on shows the same face minus the seconds hand, shifted 2 px a minute for burn-in.
+
+## [1.3.0]
+- Sharp-edged blade hands (flat top, two bevels, spear point), proportions from a reference.
+- Seconds hand sweeps ~20 steps/s while awake; minute hand creeps.
+- Removed the Hand Style setting and the day window.
+
+## [1.2.0] — tag-less, PR #1
+- Vintage analog redesign: gold title, lance hands, day/date windows, full settings.
+
+---
+
+## Feature and settings reference (as of 1.4.0)
+
+**Face:** analog (default) or digital. Analog: black dial (optionally textured), BHUVI title
+in gold at 12 (under the 12 marker when markers are on), faceted blade hour/minute hands,
+thin needle seconds with faceted counterweight, layered centre cap, date at 3, optional hour
+markers and battery gauge. Sweep runs only while awake (~10 s after a wrist raise).
+
+| Setting (key) | Options (default) | Analog | Digital |
+|---|---|---|---|
+| Title Text (`Title`) | text, max 20 (`B H U V I`) | ✓ | – |
+| Title Size (`TitleSize`) | 8–40 (18) | ✓ | – |
+| Face Style (`FaceStyle`) | Digital / **Analog** | ✓ | ✓ |
+| Hand Color (`HandColor`) | Ivory / Gold / White / Rose Gold / **Silver** | ✓ | – |
+| Accent Color (`AccentColor`) | **White** / Blue / Green / Orange / Red | – | ✓ |
+| Show Title (`ShowTitle`) | **on** / off | ✓ | – |
+| Show Date (`ShowDate`) | **on** / off | ✓ | – |
+| Date Style (`DateStyle`) | **Classic gold** / Steel bevel / White wheel / Frameless | ✓ | – |
+| Hour Markers (`HourMarkers`) | on / **off** | ✓ | – |
+| Battery Reserve Gauge (`BatteryReserve`) | on / **off** | ✓ | – |
+| Dial Texture (`DialTexture`) | **Off** / Mottled washi / Snowfall / Birch bark | ✓ | – |
+| Texture Strength (`TextureStrength`) | Subtle / **Medium** / Strong / Bold | ✓ | – |
+| Show Seconds (`ShowSeconds`) | **on** / off | ✓ | ✓ |
+| Show Steps (`ShowSteps`) | on / **off** | – | ✓ |
+| Show Battery (`ShowBattery`) | **on** / off | – | ✓ |
+
+**Targets:** `venu3` (454×454), `venu3s` (390×390), minApiLevel 3.2.0 (both devices run 5.2).
+**Tests:** `source/FaceMathTest.mc` (4 Toybox.Test unit tests).
