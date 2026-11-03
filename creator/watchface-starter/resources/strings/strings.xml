@@ -35,6 +35,11 @@
     <string id="DateFrameless">Frameless</string>
     <string id="HourMarkersTitle">Hour Markers</string>
     <string id="BatteryReserveTitle">Battery Reserve Gauge</string>
+    <string id="MoonPhaseTitle">Moon Phase</string>
+    <string id="ReservePositionTitle">Power Reserve Position</string>
+    <string id="PosAuto">Automatic (10-11 with the moon)</string>
+    <string id="PosLower">Lower left (7-8)</string>
+    <string id="PosUpper">Upper left (10-11)</string>
     <string id="DialTextureTitle">Dial Texture</string>
     <string id="TexOff">Off (plain black)</string>
     <string id="TexWashi">Mottled washi</string>

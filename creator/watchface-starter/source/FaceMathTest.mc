@@ -39,3 +39,21 @@ function reserveAngleRunsFromEmptyToFullAndClamps(logger as Logger) as Boolean {
     Test.assert((reserveAngle(140) * deg - 270.0).abs() < 0.01);
     return true;
 }
+
+// Distance between two lunar ages, in cycles, across the 0/1 wrap.
+function cycleGap(a as Float, b as Float) as Float {
+    var d = a - b;
+    while (d > 0.5)  { d -= 1.0; }
+    while (d < -0.5) { d += 1.0; }
+    return d.abs();
+}
+
+(:test)
+function lunarAgeMatchesPublishedNewAndFullMoons(logger as Logger) as Boolean {
+    var hour = 1.0 / (29.530588853 * 24.0);   // one hour, as a fraction of the lunar month
+    Test.assert(cycleGap(lunarAge(1712600460), 0.0) < hour);    // 2024-04-08 18:21 UTC new moon (total solar eclipse)
+    Test.assert(cycleGap(lunarAge(1741935300), 0.5) < hour);    // 2025-03-14 06:55 UTC full moon (total lunar eclipse)
+    Test.assert(cycleGap(lunarAge(1794916080), 0.25) < hour);   // 2026-11-17 11:48 UTC first quarter
+    Test.assert(cycleGap(lunarAge(1795531980), 0.5) < hour);   // 2026-11-24 14:53 UTC full moon
+    return true;
+}

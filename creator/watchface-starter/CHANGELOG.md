@@ -3,6 +3,21 @@
 Versions are what goes in the Connect IQ *App Version* field. Git tags mark released code
 (`v1.4.0` = the preserved baseline: `git checkout v1.4.0` returns to it at any time).
 
+## [1.4.2] — 2026-11-03 (branch `feature/v1.4.2-moonphase-complications`, includes 1.4.1; not tagged until validated)
+Optional moon phase (issue #13), designed with the owner over five rounds.
+
+### Added
+- **Moon Phase** (off by default): classic moon disc in a semicircular window at 6 o'clock, the
+  owner's first design made 10% larger with no bottom line. Two moons on a disc that turns half a
+  revolution per lunar month; the new moon parks behind one of two humps. Real-mechanism proportions
+  (moon 0.40 × window on a 0.59 path): the full moon is completely visible, the new moon hidden.
+  Waxes on the left, wanes on the right. Sky and stars are left out in always-on.
+- **Accurate phase:** `lunarAge()` uses the Moon-Sun elongation with Meeus' main periodic terms in
+  double precision, recomputed hourly. Unit test against the 2024 solar eclipse, the 2025 lunar
+  eclipse and the published 2026-11-17 first quarter and 2026-11-24 full moon (all within 1 h).
+- **Power Reserve Position:** Automatic (10–11 when the moon is on, otherwise 7–8) / Lower left /
+  Upper left. The upper position sits 0.227R from the centre, clear of BHUVI.
+
 ## [1.4.1] — 2026-11-03 (branch `feature/v1.4.1-dial-refinement`, not tagged until validated)
 Visual refinement of 1.4.0 (issue #12). Same identity, every 1.4.0 setting kept.
 

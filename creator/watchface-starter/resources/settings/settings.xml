@@ -64,6 +64,18 @@
         <settingConfig type="boolean"/>
     </setting>
 
+    <setting propertyKey="@Properties.MoonPhase" title="@Strings.MoonPhaseTitle">
+        <settingConfig type="boolean"/>
+    </setting>
+
+    <setting propertyKey="@Properties.ReservePosition" title="@Strings.ReservePositionTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.PosAuto</listEntry>
+            <listEntry value="1">@Strings.PosLower</listEntry>
+            <listEntry value="2">@Strings.PosUpper</listEntry>
+        </settingConfig>
+    </setting>
+
     <setting propertyKey="@Properties.DialTexture" title="@Strings.DialTextureTitle">
         <settingConfig type="list">
             <listEntry value="0">@Strings.TexOff</listEntry>

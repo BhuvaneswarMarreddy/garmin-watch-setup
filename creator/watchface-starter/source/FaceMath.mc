@@ -38,3 +38,19 @@ function reserveAngle(pct as Numeric) as Float {
     if (p > 100.0) { p = 100.0; }
     return ((360.0 - 0.9 * p) * Math.PI / 180.0).toFloat();
 }
+
+// Lunar age 0..1 (0 new, 0.25 first quarter, 0.5 full) at a UTC time, from the Moon-Sun
+// elongation with the main periodic terms (Meeus, Astronomical Algorithms, ch. 47/48).
+// Within ~0.5 h of the published new/full moons; doubles keep the large angles exact.
+function lunarAge(unixSeconds as Number) as Float {
+    var t = (unixSeconds.toDouble() / 86400.0d + 2440587.5d - 2451545.0d) / 36525.0d;
+    var d = 297.8501921d + 445267.1114034d * t - 0.0018819d * t * t;      // mean elongation
+    var m = 357.5291092d + 35999.0502909d * t - 0.0001536d * t * t;       // Sun's mean anomaly
+    var mp = 134.9633964d + 477198.8675055d * t + 0.0087414d * t * t;     // Moon's mean anomaly
+    var r = Math.PI.toDouble() / 180.0d;
+    var e = d + 6.289d * Math.sin(mp * r) - 2.100d * Math.sin(m * r) + 1.274d * Math.sin((2.0d * d - mp) * r)
+        + 0.658d * Math.sin(2.0d * d * r) + 0.214d * Math.sin(2.0d * mp * r) + 0.110d * Math.sin(d * r);
+    e = e - 360.0d * (e / 360.0d).toLong();
+    if (e < 0.0d) { e += 360.0d; }
+    return (e / 360.0d).toFloat();
+}

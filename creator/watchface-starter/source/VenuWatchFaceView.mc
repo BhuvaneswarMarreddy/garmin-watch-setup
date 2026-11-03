@@ -31,6 +31,8 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
     private var _secStartMs as Number = 0;           // System.getTimer() when the second changed
     private var _tex as BitmapType?;                 // loaded dial texture (Dial Texture setting)
     private var _texId as Number = 0;
+    private var _moonKey as Number = -1;             // the hour the lunar age was computed for
+    private var _moonAge as Float = 0.0;             // 0 new, 0.5 full
 
     function initialize() {
         WatchFace.initialize();
@@ -284,8 +286,15 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
             drawWindow(dc, dateCX, cy, 42, compH, dateNum, dateFont, getNumberSetting("DateStyle", 0), tones);
         }
 
+        var moon = getBoolSetting("MoonPhase", false);
+        if (moon) {
+            drawMoon(dc, cx, cy, radius, tones, awake);
+        }
+
         if (getBoolSetting("BatteryReserve", false)) {
-            drawReserve(dc, cx, cy, radius, tones, awake);
+            // Reserve Position: 0 automatic (10-11 when the moon is on, else 7-8), 1 lower left, 2 upper left.
+            var pos = getNumberSetting("ReservePosition", 0);
+            drawReserve(dc, cx, cy, radius, tones, awake, pos == 2 || (pos == 0 && moon));
         }
 
         drawHands(dc, cx, cy, radius, clock, tones[0], tones[1]);
@@ -401,15 +410,15 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
     }
 
     // Battery power reserve, mechanical style: a quarter plate up-and-left of its pivot (between
-    // 7 and 8) with engraved grooves along its edge. The grooves are long at full (left) and shrink
+    // 7 and 8, or between 10 and 11 when `upper`) with engraved grooves along its edge. The grooves are long at full (left) and shrink
     // to dots at empty (top); those from empty up to the current charge are lit metal, the rest
     // stay dark, so the level reads at a glance. A small index marks full. No numbers.
     private function drawReserve(dc as Dc, cx as Number, cy as Number, radius as Number,
-            tones as Array<Number>, awake as Boolean) as Void {
+            tones as Array<Number>, awake as Boolean, upper as Boolean) as Void {
         var light = tones[0];
         var dark = tones[1];
-        var px = cx - radius * 0.20;
-        var py = cy + radius * 0.40;
+        var px = cx - radius * (upper ? 0.17 : 0.20);   // upper: 0.227R from centre, clear of BHUVI
+        var py = cy + radius * (upper ? -0.15 : 0.40);
         var rs = radius * 0.28;
         var pct = System.getSystemStats().battery;
 
@@ -457,6 +466,73 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
         dc.fillCircle(px, py, 6.5);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(px, py, 3.4);
+    }
+
+    // Moon phase at 6, classic style: two moons on a disc that turns half a revolution per lunar
+    // month, seen through a semicircular window; the new moon parks behind one of two moon-sized
+    // humps. Moon 0.40 x window on a 0.59 path, so the full moon clears both humps completely.
+    // Waxing on the left, waning on the right. The lunar age is recomputed once an hour.
+    private function drawMoon(dc as Dc, cx as Number, cy as Number, radius as Number,
+            tones as Array<Number>, awake as Boolean) as Void {
+        var now = Time.now().value();
+        if (now / 3600 != _moonKey) {
+            _moonKey = now / 3600;
+            _moonAge = lunarAge(now);
+        }
+        var light = tones[0];
+        var dark = tones[1];
+        var w = radius * 0.176;   // window radius (the first design's 0.16R, +10%)
+        var yb = cy + radius * 0.58;
+        var rho = w * 0.59;
+        var m = w * 0.40;
+
+        if (awake) {   // sky and stars are left out in always-on to save lit pixels
+            dc.setColor(0x0A1024, Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon(halfDisc(cx, yb, w));
+            dc.setColor(mixColor(dark, light, 0.55), Graphics.COLOR_TRANSPARENT);
+            var stars = [[-0.55, -0.62], [0.5, -0.72], [-0.2, -0.86], [0.76, -0.36], [-0.8, -0.3], [0.18, -0.5]];
+            for (var i = 0; i < stars.size(); i++) {
+                dc.fillCircle(cx + stars[i][0] * w, yb + stars[i][1] * w, 1);
+            }
+        }
+
+        var al = (_moonAge - 0.5) * Math.PI;
+        dc.setClip((cx - w - 2).toNumber(), (yb - w - 2).toNumber(), (2 * w + 4).toNumber(), (w + 2).toNumber());
+        for (var k = 0; k < 2; k++) {   // the disc's two moons; the one below the baseline is clipped
+            var a = al + k * Math.PI;
+            var mx = cx + rho * Math.sin(a);
+            var my = yb - rho * Math.cos(a);
+            dc.setColor(mixColor(dark, light, 0.82), Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(mx, my, m - 0.5);
+            dc.setColor(mixColor(dark, light, 0.95), Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(mx - m * 0.14, my - m * 0.14, m * 0.78);   // soft highlight, lit from the upper left
+            dc.setColor(mixColor(dark, light, 0.7), Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(mx + m * 0.25, my + m * 0.2, m * 0.16);    // craters
+            dc.fillCircle(mx - m * 0.3, my + m * 0.32, m * 0.11);
+            dc.fillCircle(mx + m * 0.05, my - m * 0.35, m * 0.1);
+        }
+        dc.clearClip();
+
+        dc.setPenWidth(1);
+        for (var sd = -1; sd <= 1; sd += 2) {   // the humps
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon(halfDisc(cx + sd * rho, yb, m + 0.8));
+            dc.setColor(mixColor(dark, light, 0.62), Graphics.COLOR_TRANSPARENT);
+            dc.drawArc(cx + sd * rho, yb, m + 0.8, Graphics.ARC_CLOCKWISE, 180, 0);
+        }
+        dc.setPenWidth(2);
+        dc.setColor(mixColor(dark, light, 0.55), Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(cx, yb, w + 1, Graphics.ARC_CLOCKWISE, 180, 0);   // the window's arch; no bottom line
+    }
+
+    // Upper half of a disc (flat side down), as a polygon.
+    private function halfDisc(cx as Numeric, cy as Numeric, r as Numeric) as Array<Point2D> {
+        var pts = [] as Array<Point2D>;
+        for (var i = 0; i <= 20; i++) {
+            var a = Math.PI * i / 20;
+            pts.add([cx - r * Math.cos(a), cy - r * Math.sin(a)]);
+        }
+        return pts;
     }
 
     // Hour + minute hands. The minute hand creeps with the seconds, like a real movement.
