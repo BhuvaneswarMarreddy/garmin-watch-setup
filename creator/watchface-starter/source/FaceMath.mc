@@ -15,7 +15,7 @@ function secFraction(nowMs as Number, secStartMs as Number) as Float {
 // 0..1: how much a hand's clockwise facet faces the light, which falls from the
 // upper left. The other facet gets 1 - this, so the bright side swaps as the hand turns.
 function facetShade(angle as Float) as Float {
-    return (0.5 - 0.42 * 0.7071 * (Math.cos(angle) + Math.sin(angle))).toFloat();
+    return (0.5 - 0.46 * 0.7071 * (Math.cos(angle) + Math.sin(angle))).toFloat();   // 1.4.1: a touch more facet contrast
 }
 
 // Blend two 0xRRGGBB colours: k = 0 gives dark, k = 1 gives light.
@@ -29,11 +29,12 @@ function mixColor(dark as Number, light as Number, k as Float) as Number {
     return out;
 }
 
-// Battery power-reserve hand angle (radians, clockwise from 12 around its own pivot):
-// 0 % points toward 7:40 (230 deg), 100 % toward 11 (330 deg); clamped.
+// Battery power-reserve hand angle (radians, clockwise from 12 around its own pivot). The
+// gauge is a quarter plate up-and-left of its pivot: 0 % points straight up (360 deg), where
+// the grooves shrink to dots; 100 % points left (270 deg), where they are longest. Clamped.
 function reserveAngle(pct as Numeric) as Float {
     var p = pct.toFloat();
     if (p < 0.0)   { p = 0.0; }
     if (p > 100.0) { p = 100.0; }
-    return ((230.0 + p) * Math.PI / 180.0).toFloat();
+    return ((360.0 - 0.9 * p) * Math.PI / 180.0).toFloat();
 }

@@ -3,10 +3,26 @@
 Versions are what goes in the Connect IQ *App Version* field. Git tags mark released code
 (`v1.4.0` = the preserved baseline: `git checkout v1.4.0` returns to it at any time).
 
-## [Unreleased] — 1.4.1 (branch `feature/v1.4.1-dial-refinement`)
-In progress. Visual refinement only; see issue tracker.
+## [1.4.1] — 2026-11-03 (branch `feature/v1.4.1-dial-refinement`, not tagged until validated)
+Visual refinement of 1.4.0 (issue #12). Same identity, every 1.4.0 setting kept.
+
+### Changed
+- **Power reserve** is now a mechanical quarter plate between 7 and 8 with engraved grooves on its
+  edge: long at full (left), shrinking to dots at empty (top). Grooves from empty up to the current
+  charge are lit metal, the rest dark. A small index marks full; slim hand on a ring pivot. The
+  "hours left" number is removed. Plate fill is left out in always-on.
+- **Dial textures** catch the light (relief stronger up-left, a slightly darker rim, calmer fine
+  grain). **Mottled washi** is lower in contrast: nearly black at wrist distance.
+- **Hour markers** gain a flat polished top between the bevels; uniform lengths.
+- **Hands** keep the 1.4.0 proportions; a touch more facet contrast, layered centre pivot.
+- **Date window** slightly smaller (42×34) with centred numerals; steel bevel frame 1.5 px a side;
+  the white wheel gets a soft inside-top shadow.
+
+### Added
+- **Windswept** dial texture (feathery brushed strokes), the fourth Dial Texture option.
 
 ## [1.4.0] — 2026-11-03 (tag `v1.4.0`, commit 88b11bf)
+
 Baseline preserved before 1.4.1. Installed as a beta on the owner's Venu 3.
 
 ### Added
