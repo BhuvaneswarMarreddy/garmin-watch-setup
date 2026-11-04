@@ -286,7 +286,7 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
             drawWindow(dc, dateCX, cy, 42, compH, dateNum, dateFont, getNumberSetting("DateStyle", 0), tones);
         }
 
-        var moon = getBoolSetting("MoonPhase", false);
+        var moon = getBoolSetting("MoonPhase", true);   // on by default from 1.4.2
         if (moon) {
             drawMoon(dc, cx, cy, radius, tones, awake);
         }

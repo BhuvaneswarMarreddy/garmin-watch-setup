@@ -7,7 +7,7 @@ Versions are what goes in the Connect IQ *App Version* field. Git tags mark rele
 Optional moon phase (issue #13), designed with the owner over five rounds.
 
 ### Added
-- **Moon Phase** (off by default): classic moon disc in a semicircular window at 6 o'clock, the
+- **Moon Phase** (**on by default**, so it shows right after updating): classic moon disc in a semicircular window at 6 o'clock, the
   owner's first design made 10% larger with no bottom line. Two moons on a disc that turns half a
   revolution per lunar month; the new moon parks behind one of two humps. Real-mechanism proportions
   (moon 0.40 × window on a 0.59 path): the full moon is completely visible, the new moon hidden.
