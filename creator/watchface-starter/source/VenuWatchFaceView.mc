@@ -427,12 +427,19 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
         for (var i = 0; i <= 20; i++) {   // the scale: constant, one groove every 5 %
             var q = i * 5;
             var a = reserveAngle(q);
-            var len = rs * (0.02 + 0.40 * q / 100.0);
-            if (len < 1.5) { len = 1.5; }   // at empty the groove is a dot
-            var p0 = handPt(px, py, Math.sin(a), -Math.cos(a), rs - len, 0.0);
-            var p1 = handPt(px, py, Math.sin(a), -Math.cos(a), rs - 0.5, 0.0);
-            dc.setColor(mixColor(dark, light, (q % 25 == 0) ? 0.92 : 0.68), Graphics.COLOR_TRANSPARENT);   // brighter quarter marks
-            dc.drawLine(p0[0], p0[1], p1[0], p1[1]);
+            var gx = Math.sin(a);
+            var gy = -Math.cos(a);
+            dc.setColor(mixColor(dark, light, (q % 25 == 0 && q > 0) ? 0.92 : 0.68), Graphics.COLOR_TRANSPARENT);   // brighter at 25/50/75/100
+            if (q == 0) {   // at empty the scale ends in a single small dot, no brighter than the rest
+                var dp = handPt(px, py, gx, gy, rs - 1.6, 0.0);
+                dc.fillCircle(dp[0], dp[1], 0.9);
+                continue;
+            }
+            // Each groove is a 1.1 px anti-aliased sliver at its exact length, so short grooves taper
+            // in smoothly instead of snapping to whole-pixel stubs as drawLine did.
+            var len = rs * 0.40 * q / 100.0 + 1.0;
+            dc.fillPolygon([handPt(px, py, gx, gy, rs - len, 0.55), handPt(px, py, gx, gy, rs - 0.5, 0.55),
+                handPt(px, py, gx, gy, rs - 0.5, -0.55), handPt(px, py, gx, gy, rs - len, -0.55)]);
         }
         dc.setColor(mixColor(dark, light, 0.5), Graphics.COLOR_TRANSPARENT);
         dc.drawArc(px, py, rs + 0.5, Graphics.ARC_CLOCKWISE, 180, 90);   // rim: left (full) round to the top (empty)
@@ -441,8 +448,8 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
         var ix = Math.sin(ia);
         var iy = -Math.cos(ia);
         dc.setColor(mixColor(dark, light, 0.85), Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon([handPt(px, py, ix, iy, rs * 0.50, 2.2), handPt(px, py, ix, iy, rs * 0.70, 2.2),
-            handPt(px, py, ix, iy, rs * 0.70, -2.2), handPt(px, py, ix, iy, rs * 0.50, -2.2)]);
+        dc.fillPolygon([handPt(px, py, ix, iy, rs * 0.50, 1.6), handPt(px, py, ix, iy, rs * 0.70, 1.6),
+            handPt(px, py, ix, iy, rs * 0.70, -1.6), handPt(px, py, ix, iy, rs * 0.50, -1.6)]);
 
         var ang = reserveAngle(pct);   // the only moving part: a bright, sharp needle that reaches the scale
         var hx = Math.sin(ang);
