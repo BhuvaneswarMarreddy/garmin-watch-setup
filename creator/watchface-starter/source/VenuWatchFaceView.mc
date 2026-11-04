@@ -410,9 +410,10 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
     }
 
     // Battery power reserve, mechanical style: a quarter plate up-and-left of its pivot (between
-    // 7 and 8, or between 10 and 11 when `upper`) with engraved grooves along its edge. The grooves are long at full (left) and shrink
-    // to dots at empty (top); those from empty up to the current charge are lit metal, the rest
-    // stay dark, so the level reads at a glance. A small index marks full. No numbers.
+    // 7 and 8, or between 10 and 11 when `upper`) with an engraved scale along its edge. Like a
+    // real gauge the scale never changes; only the hand moves. Grooves every 5 %, long at full
+    // (left) and shrinking to dots at empty (top), with brighter quarter marks. A small index marks
+    // full. No numbers.
     private function drawReserve(dc as Dc, cx as Number, cy as Number, radius as Number,
             tones as Array<Number>, awake as Boolean, upper as Boolean) as Void {
         var light = tones[0];
@@ -433,14 +434,14 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
         }
 
         dc.setPenWidth(1);
-        for (var i = 0; i <= 30; i++) {
-            var q = i * 100.0 / 30;
+        for (var i = 0; i <= 20; i++) {   // the scale: constant, one groove every 5 %
+            var q = i * 5;
             var a = reserveAngle(q);
-            var len = rs * (0.015 + 0.40 * q / 100.0);
+            var len = rs * (0.02 + 0.40 * q / 100.0);
             if (len < 1.5) { len = 1.5; }   // at empty the groove is a dot
             var p0 = handPt(px, py, Math.sin(a), -Math.cos(a), rs - len, 0.0);
             var p1 = handPt(px, py, Math.sin(a), -Math.cos(a), rs - 0.5, 0.0);
-            dc.setColor((q <= pct) ? mixColor(dark, light, 0.78) : mixColor(0x000000, dark, 0.42), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(mixColor(dark, light, (q % 25 == 0) ? 0.92 : 0.68), Graphics.COLOR_TRANSPARENT);   // brighter quarter marks
             dc.drawLine(p0[0], p0[1], p1[0], p1[1]);
         }
         dc.setColor(mixColor(dark, light, 0.5), Graphics.COLOR_TRANSPARENT);
@@ -453,15 +454,13 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
         dc.fillPolygon([handPt(px, py, ix, iy, rs * 0.50, 2.2), handPt(px, py, ix, iy, rs * 0.70, 2.2),
             handPt(px, py, ix, iy, rs * 0.70, -2.2), handPt(px, py, ix, iy, rs * 0.50, -2.2)]);
 
-        var ang = reserveAngle(pct);                                      // slim hand on a ring pivot
+        var ang = reserveAngle(pct);   // the only moving part: a bright, sharp needle that reaches the scale
         var hx = Math.sin(ang);
         var hy = -Math.cos(ang);
-        var k = facetShade(ang);
-        for (var side = 1; side >= -1; side -= 2) {
-            dc.setColor(mixColor(dark, light, (side == 1) ? k : 1.0 - k), Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon([handPt(px, py, hx, hy, rs * 0.93, 0.0), handPt(px, py, hx, hy, rs * 0.9, radius * 0.006 * side),
-                handPt(px, py, hx, hy, 0.0, radius * 0.011 * side), handPt(px, py, hx, hy, 0.0, 0.0)]);
-        }
+        dc.setColor(mixColor(dark, light, 0.97), Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([handPt(px, py, hx, hy, rs * 0.98, 0.0), handPt(px, py, hx, hy, rs * 0.80, radius * 0.0055),
+            handPt(px, py, hx, hy, 0.0, radius * 0.012), handPt(px, py, hx, hy, 0.0, -radius * 0.012),
+            handPt(px, py, hx, hy, rs * 0.80, -radius * 0.0055)]);
         dc.setColor(mixColor(dark, light, 0.85), Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(px, py, 6.5);
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
