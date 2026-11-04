@@ -412,8 +412,8 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
     // Battery power reserve, mechanical style: a quarter plate up-and-left of its pivot (between
     // 7 and 8, or between 10 and 11 when `upper`) with an engraved scale along its edge. Like a
     // real gauge the scale never changes; only the hand moves. Grooves every 5 %, long at full
-    // (left) and shrinking to dots at empty (top), with brighter quarter marks. A small index marks
-    // full. No numbers.
+    // (left) and shrinking to dots at empty (top), with brighter quarter marks. No index bar or
+    // numbers: the scale itself shows full and empty.
     private function drawReserve(dc as Dc, cx as Number, cy as Number, radius as Number,
             tones as Array<Number>, awake as Boolean, upper as Boolean) as Void {
         var light = tones[0];
