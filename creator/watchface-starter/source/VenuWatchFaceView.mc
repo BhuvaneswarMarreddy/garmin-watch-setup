@@ -430,9 +430,7 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
             var gx = Math.sin(a);
             var gy = -Math.cos(a);
             dc.setColor(mixColor(dark, light, (q % 25 == 0 && q > 0) ? 0.92 : 0.68), Graphics.COLOR_TRANSPARENT);   // brighter at 25/50/75/100
-            if (q == 0) {   // at empty the scale ends in a single small dot, no brighter than the rest
-                var dp = handPt(px, py, gx, gy, rs - 1.6, 0.0);
-                dc.fillCircle(dp[0], dp[1], 0.9);
+            if (q == 0) {   // nothing at empty: the scale fades out at the rim's end, where the 5 % groove is already a dot
                 continue;
             }
             // Each groove is a 1.1 px anti-aliased sliver at its exact length, so short grooves taper
