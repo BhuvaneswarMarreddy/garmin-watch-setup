@@ -25,8 +25,8 @@ Visual refinement of 1.4.0 (issue #12). Same identity, every 1.4.0 setting kept.
 - **Power reserve** is now a mechanical quarter plate between 7 and 8 with an engraved scale on its
   edge: a groove every 5 %, long at full (left), shrinking to dots at empty (top), brighter quarter
   marks. Like a real gauge the scale is constant and only the hand moves: a bright, sharp needle on
-  a ring pivot that reaches the scale. A small index marks full. The "hours left" number is
-  removed. Plate fill is left out in always-on.
+  a ring pivot that reaches the scale. No index bar and no "hours left" number: the scale
+  itself shows full and empty. Plate fill is left out in always-on.
 - **Dial textures** catch the light (relief stronger up-left, a slightly darker rim, calmer fine
   grain). **Mottled washi** is lower in contrast: nearly black at wrist distance.
 - **Hour markers** gain a flat polished top between the bevels; uniform lengths.
