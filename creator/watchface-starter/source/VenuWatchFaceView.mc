@@ -444,12 +444,6 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
         // bare length of rim sticks out past the last groove at the empty end.
         dc.drawArc(px, py, rs + 0.5, Graphics.ARC_CLOCKWISE, 180, 94.5);
 
-        var ia = reserveAngle(100) + 0.09;                               // index at full
-        var ix = Math.sin(ia);
-        var iy = -Math.cos(ia);
-        dc.setColor(mixColor(dark, light, 0.85), Graphics.COLOR_TRANSPARENT);
-        dc.fillPolygon([handPt(px, py, ix, iy, rs * 0.50, 1.6), handPt(px, py, ix, iy, rs * 0.70, 1.6),
-            handPt(px, py, ix, iy, rs * 0.70, -1.6), handPt(px, py, ix, iy, rs * 0.50, -1.6)]);
 
         var ang = reserveAngle(pct);   // the only moving part: a bright, sharp needle that reaches the scale
         var hx = Math.sin(ang);
