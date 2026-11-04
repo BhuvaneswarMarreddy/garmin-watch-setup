@@ -440,7 +440,9 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
                 handPt(px, py, gx, gy, rs - 0.5, -0.55), handPt(px, py, gx, gy, rs - len, -0.55)]);
         }
         dc.setColor(mixColor(dark, light, 0.5), Graphics.COLOR_TRANSPARENT);
-        dc.drawArc(px, py, rs + 0.5, Graphics.ARC_CLOCKWISE, 180, 90);   // rim: left (full) round to the top (empty)
+        // Rim: spans the scale exactly, from full (left, 180 deg) to the 5 % groove (94.5 deg), so no
+        // bare length of rim sticks out past the last groove at the empty end.
+        dc.drawArc(px, py, rs + 0.5, Graphics.ARC_CLOCKWISE, 180, 94.5);
 
         var ia = reserveAngle(100) + 0.09;                               // index at full
         var ix = Math.sin(ia);
