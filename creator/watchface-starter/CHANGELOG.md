@@ -3,6 +3,19 @@
 Versions are what goes in the Connect IQ *App Version* field. Git tags mark released code
 (`v1.4.0` = the preserved baseline: `git checkout v1.4.0` returns to it at any time).
 
+## [1.4.3] — 2026-11-04 (branch `release/v1.4.3`, from 1.4.2; not tagged until validated)
+Re-release of 1.4.2 with the final power-reserve polish, so it can be uploaded over an earlier 1.4.2.
+
+### Changed
+- **Power reserve** behaves like a real gauge: the engraved scale is constant and only the needle
+  moves. 21 grooves at 5 % steps drawn as fine anti-aliased slivers, brighter at 25/50/75/100,
+  a bright needle that reaches the scale. No index bar at full, no mark at empty, and the rim ends
+  exactly at the last groove, so neither end shows a stub.
+- **Moon Phase** is on by default.
+
+Checks: unit tests 5/5; venu3 + venu3s build clean at `-l 3`; every edge checked anti-aliased on
+the exact 454×454 simulator frame; always-on 8.6 % lit.
+
 ## [1.4.2] — 2026-11-03 (branch `feature/v1.4.2-moonphase-complications`, includes 1.4.1; not tagged until validated)
 Optional moon phase (issue #13), designed with the owner over five rounds.
 
