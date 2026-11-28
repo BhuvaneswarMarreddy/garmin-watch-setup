@@ -184,7 +184,7 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
             var step = clock.min % 4;
             var ox = (step == 1 || step == 2) ? 2 : 0;
             var oy = (step >= 2) ? 2 : 0;
-            drawStatic(dc, cx + ox, cy + oy, radius, clock, tones, false);   // no texture: 10% rule
+            drawStatic(dc, cx + ox, cy + oy, radius, clock, tones, false);   // no texture or plate: 10% rule
             drawCap(dc, cx + ox, cy + oy, tones);
             return;
         }
@@ -217,14 +217,15 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
         drawCap(dc, cx, cy, tones);
     }
 
-    // Centre cap over the hands, in the hands' metal: ring, polished cap, dark pin.
+    // Centre pivot over the hands, layered like a movement: a thin dark gap around a polished
+    // cap with a dark pin (the hand collet underneath is drawn with the hands).
     private function drawCap(dc as Dc, x as Number, y as Number, tones as Array<Number>) as Void {
-        dc.setColor(mixColor(tones[1], tones[0], 0.5), Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x, y, 5);
-        dc.setColor(mixColor(tones[1], tones[0], 0.88), Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x, y, 3);
-        dc.setColor(mixColor(0x000000, tones[1], 0.45), Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(x, y, 1);
+        dc.setColor(mixColor(0x000000, tones[1], 0.55), Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x, y, 5.4);
+        dc.setColor(mixColor(tones[1], tones[0], 0.92), Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x, y, 4);
+        dc.setColor(mixColor(0x000000, tones[1], 0.35), Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x, y, 1.6);
     }
 
     // The offscreen layer lives in the graphics pool, which may purge it; recreate on demand.
@@ -242,10 +243,10 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
 
     // Dial (black, or the optional texture), markers, title, date, gauge, hour + minute hands.
     private function drawStatic(dc as Dc, cx as Number, cy as Number, radius as Number,
-            clock as System.ClockTime, tones as Array<Number>, textured as Boolean) as Void {
+            clock as System.ClockTime, tones as Array<Number>, awake as Boolean) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
-        if (textured) {
+        if (awake) {
             drawTexture(dc);
         }
 
@@ -272,19 +273,19 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
 
         // Date window — toggle-able.
         var now = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
-        var compH = 38;
+        var compH = 34;
 
         // Date number window at 3 o'clock.
         if (getBoolSetting("ShowDate", true)) {
             var dateNum = now.day.format("%02d");
-            var dateFont = Graphics.getVectorFont({:face => "RobotoRegular", :size => 26});
+            var dateFont = Graphics.getVectorFont({:face => "RobotoRegular", :size => 24});
             if (dateFont == null) { dateFont = Graphics.FONT_MEDIUM; }
             var dateCX = cx + (radius * 0.60).toNumber();
-            drawWindow(dc, dateCX, cy, 44, compH, dateNum, dateFont, getNumberSetting("DateStyle", 0), tones);
+            drawWindow(dc, dateCX, cy, 42, compH, dateNum, dateFont, getNumberSetting("DateStyle", 0), tones);
         }
 
         if (getBoolSetting("BatteryReserve", false)) {
-            drawReserve(dc, cx, cy, radius, tones);
+            drawReserve(dc, cx, cy, radius, tones, awake);
         }
 
         drawHands(dc, cx, cy, radius, clock, tones[0], tones[1]);
@@ -299,20 +300,28 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
         var l = x - w / 2;
         var t = y - h / 2;
         if (style == 1) {
-            // Faceted frame in the hands' metal: lit top-left edge, shaded bottom-right edge.
-            dc.setColor(mixColor(dark, light, 0.35), Graphics.COLOR_TRANSPARENT);
-            dc.fillRoundedRectangle(l - 2, t - 2, w + 4, h + 4, 3);
-            dc.setColor(mixColor(dark, light, 0.95), Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon([[l - 2, t + h + 2], [l - 2, t - 2], [l + w + 2, t - 2],
-                [l + w - 2, t + 2], [l + 2, t + 2], [l + 2, t + h - 2]]);
+            // Faceted frame in the hands' metal, 1.5 px each side of the edge so it never
+            // dominates: lit top-left bevel, shaded bottom-right.
+            var f = 1.5;
+            dc.setColor(mixColor(dark, light, 0.3), Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon([[l - f, t - f], [l + w + f, t - f], [l + w + f, t + h + f], [l - f, t + h + f]]);
+            dc.setColor(mixColor(dark, light, 0.78), Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon([[l - f, t + h + f], [l - f, t - f], [l + w + f, t - f],
+                [l + w - f, t + f], [l + f, t + f], [l + f, t + h - f]]);
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-            dc.fillRectangle(l + 2, t + 2, w - 4, h - 4);
+            dc.fillPolygon([[l + f, t + f], [l + w - f, t + f], [l + w - f, t + h - f], [l + f, t + h - f]]);
         } else if (style == 2) {
-            // White date wheel behind a thin polished frame.
+            // White date wheel behind a thin polished frame, recessed: a soft shadow along the
+            // inside top edge.
             dc.setColor(mixColor(dark, light, 0.6), Graphics.COLOR_TRANSPARENT);
             dc.fillRoundedRectangle(l - 1, t - 1, w + 2, h + 2, 3);
             dc.setColor(0xF2F1EC, Graphics.COLOR_TRANSPARENT);
             dc.fillRectangle(l + 2, t + 2, w - 4, h - 4);
+            var shade = [0xB9B8B3, 0xD2D1CC, 0xE4E3DE];
+            for (var i = 0; i < 3; i++) {
+                dc.setColor(shade[i], Graphics.COLOR_TRANSPARENT);
+                dc.drawLine(l + 2, t + 2 + i, l + w - 2, t + 2 + i);
+            }
             ink = 0x111111;
         } else if (style != 3) {
             dc.setColor(GOLD, Graphics.COLOR_TRANSPARENT);
@@ -320,10 +329,10 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
             dc.drawRoundedRectangle(l, t, w, h, 4);
         }
         dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y, font, text, CENTER);
+        dc.drawText(x, y + 1, font, text, CENTER);   // +1: the font's box sits a pixel high
     }
 
-    // Dial Texture: 0 off, 1 mottled washi, 2 snowfall, 3 birch bark. The images are the
+    // Dial Texture: 0 off, 1 mottled washi, 2 snowfall, 3 birch bark, 4 windswept. The images are the
     // "Bold" level; Texture Strength tints them darker (Subtle 35%, Medium 55%, Strong 75%).
     private function drawTexture(dc as Dc) as Void {
         var id = getNumberSetting("DialTexture", 0);
@@ -336,6 +345,8 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
                 _tex = WatchUi.loadResource(Rez.Drawables.TexSnowfall) as BitmapType;
             } else if (id == 3) {
                 _tex = WatchUi.loadResource(Rez.Drawables.TexBirch) as BitmapType;
+            } else if (id == 4) {
+                _tex = WatchUi.loadResource(Rez.Drawables.TexWindswept) as BitmapType;
             }
         }
         var tex = _tex;
@@ -357,15 +368,15 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
         for (var h = 0; h < 12; h++) {
             var a = h * Math.PI / 6.0;
             if (h == 0) {
-                drawBaton(dc, cx, cy, a - 0.03, radius * 0.70, radius * 0.93, radius * 0.017, tones);
-                drawBaton(dc, cx, cy, a + 0.03, radius * 0.70, radius * 0.93, radius * 0.017, tones);
+                drawBaton(dc, cx, cy, a - 0.03, radius * 0.69, radius * 0.92, radius * 0.017, tones);
+                drawBaton(dc, cx, cy, a + 0.03, radius * 0.69, radius * 0.92, radius * 0.017, tones);
             } else {
-                drawBaton(dc, cx, cy, a, radius * ((h == 3) ? 0.76 : 0.72), radius * 0.93, radius * 0.016, tones);
+                drawBaton(dc, cx, cy, a, radius * ((h == 3) ? 0.78 : 0.72), radius * 0.92, radius * 0.016, tones);
             }
         }
     }
 
-    // One baton: two halves split along its length, lit like the hands.
+    // One baton: two bevels split along its length, lit like the hands, with a flat polished top.
     private function drawBaton(dc as Dc, cx as Number, cy as Number, angle as Numeric,
             r0 as Numeric, r1 as Numeric, hw as Numeric, tones as Array<Number>) as Void {
         var dx = Math.sin(angle);
@@ -380,59 +391,71 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
                 handPt(cx, cy, dx, dy, r0, hw * side)
             ]);
         }
+        dc.setColor(mixColor(tones[1], tones[0], 0.9), Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([
+            handPt(cx, cy, dx, dy, r0, hw * 0.4),
+            handPt(cx, cy, dx, dy, r1, hw * 0.4),
+            handPt(cx, cy, dx, dy, r1, -hw * 0.4),
+            handPt(cx, cy, dx, dy, r0, -hw * 0.4)
+        ]);
     }
 
-    // Battery "power reserve": a small arc on its own pivot toward 7 o'clock, sitting
-    // between the 7 and 8 markers; the hand runs from empty (toward 7:40) to full (toward
-    // 11), plus the watch's own estimate of hours left.
+    // Battery power reserve, mechanical style: a quarter plate up-and-left of its pivot (between
+    // 7 and 8) with an engraved scale along its edge. Like a real gauge the scale never changes;
+    // only the hand moves. Grooves every 5 %, long at full (left) and shrinking to dots at empty
+    // (top), with brighter quarter marks. No index bar or numbers.
     private function drawReserve(dc as Dc, cx as Number, cy as Number, radius as Number,
-            tones as Array<Number>) as Void {
-        var stats = System.getSystemStats();
-        var px = cx - (radius * 0.18).toNumber();    // 0.36R out along 7 o'clock (210 deg)
-        var py = cy + (radius * 0.312).toNumber();
-        var r = radius * 0.19;
+            tones as Array<Number>, awake as Boolean) as Void {
+        var light = tones[0];
+        var dark = tones[1];
+        var px = cx - radius * 0.20;
+        var py = cy + radius * 0.40;
+        var rs = radius * 0.28;
+        var pct = System.getSystemStats().battery;
 
-        // Arc + ticks. drawArc counts degrees anticlockwise from 3 o'clock: 230..330 on the
-        // clock face is 220 -> 120 clockwise.
-        dc.setColor(mixColor(tones[1], tones[0], 0.45), Graphics.COLOR_TRANSPARENT);
-        dc.setPenWidth(2);
-        dc.drawArc(px, py, r.toNumber(), Graphics.ARC_CLOCKWISE, 220, 120);
-        for (var i = 0; i <= 8; i++) {
-            var a = reserveAngle(i * 12.5);
-            var dx = Math.sin(a);
-            var dy = -Math.cos(a);
-            var len = (i % 4 == 0) ? 7 : 4;
-            dc.setPenWidth((i % 4 == 0) ? 2 : 1);
-            var p0 = handPt(px, py, dx, dy, r + 2, 0.0);
-            var p1 = handPt(px, py, dx, dy, r + 2 + len, 0.0);
-            dc.drawLine(p0[0], p0[1], p1[0], p1[1]);
+        if (awake) {   // the plate fill is left out in always-on to save lit pixels
+            var plate = [[px, py]] as Array<Point2D>;
+            for (var i = 0; i <= 18; i++) {
+                var a = reserveAngle(i * 100.0 / 18);
+                plate.add(handPt(px, py, Math.sin(a), -Math.cos(a), rs, 0.0));
+            }
+            dc.setColor(mixColor(0x000000, dark, 0.22), Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon(plate);
         }
 
-        // Faceted hand + pivot.
-        var ang = reserveAngle(stats.battery);
+        dc.setPenWidth(1);
+        for (var i = 0; i <= 20; i++) {   // the scale: constant, one groove every 5 %
+            var q = i * 5;
+            var a = reserveAngle(q);
+            var gx = Math.sin(a);
+            var gy = -Math.cos(a);
+            dc.setColor(mixColor(dark, light, (q % 25 == 0 && q > 0) ? 0.92 : 0.68), Graphics.COLOR_TRANSPARENT);   // brighter at 25/50/75/100
+            if (q == 0) {   // nothing at empty: the scale fades out at the rim's end, where the 5 % groove is already a dot
+                continue;
+            }
+            // Each groove is a 1.1 px anti-aliased sliver at its exact length, so short grooves taper
+            // in smoothly instead of snapping to whole-pixel stubs as drawLine did.
+            var len = rs * 0.40 * q / 100.0 + 1.0;
+            dc.fillPolygon([handPt(px, py, gx, gy, rs - len, 0.55), handPt(px, py, gx, gy, rs - 0.5, 0.55),
+                handPt(px, py, gx, gy, rs - 0.5, -0.55), handPt(px, py, gx, gy, rs - len, -0.55)]);
+        }
+        dc.setColor(mixColor(dark, light, 0.5), Graphics.COLOR_TRANSPARENT);
+        // Rim: spans the scale exactly, from full (left, 180 deg) to the 5 % groove (94.5 deg), so no
+        // bare length of rim sticks out past the last groove at the empty end.
+        dc.drawArc(px, py, rs + 0.5, Graphics.ARC_CLOCKWISE, 180, 94.5);
+
+
+        var ang = reserveAngle(pct);   // the only moving part: a bright, sharp needle that reaches the scale
         var hx = Math.sin(ang);
         var hy = -Math.cos(ang);
-        var k = facetShade(ang);
-        for (var side = 1; side >= -1; side -= 2) {
-            dc.setColor(mixColor(tones[1], tones[0], (side == 1) ? k : 1.0 - k), Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon([
-                handPt(px, py, hx, hy, r * 0.92, 0.0),
-                handPt(px, py, hx, hy, 0.0, radius * 0.012 * side),
-                handPt(px, py, hx, hy, -radius * 0.03, 0.0)
-            ]);
-        }
-        dc.setColor(mixColor(tones[1], tones[0], 0.6), Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(px, py, 4);
-
-        // Hours left (the watch's estimate), or the plain percentage if it has none.
-        var label = stats.battery.toNumber().format("%d") + "%";
-        if ((stats has :batteryInDays) && stats.batteryInDays != null) {
-            label = (stats.batteryInDays * 24).toNumber().format("%d") + "h";
-        }
-        var small = Graphics.getVectorFont({:face => "RobotoRegular", :size => 14});
-        dc.setColor(0x8E949C, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(px + 10, py, (small != null) ? small : Graphics.FONT_XTINY, label,
-            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(mixColor(dark, light, 0.97), Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([handPt(px, py, hx, hy, rs * 0.98, 0.0), handPt(px, py, hx, hy, rs * 0.80, radius * 0.0055),
+            handPt(px, py, hx, hy, 0.0, radius * 0.012), handPt(px, py, hx, hy, 0.0, -radius * 0.012),
+            handPt(px, py, hx, hy, rs * 0.80, -radius * 0.0055)]);
+        dc.setColor(mixColor(dark, light, 0.85), Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(px, py, 6.5);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(px, py, 3.4);
     }
 
     // Hour + minute hands. The minute hand creeps with the seconds, like a real movement.
@@ -445,8 +468,8 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
             radius * 0.217, light, dark);
         drawBladeHand(dc, cx, cy, min * (Math.PI / 30.0), radius * 0.948, radius * 0.034, radius * 0.016, 0.855,
             radius * 0.205, light, dark);
-        dc.setColor(mixColor(dark, light, 0.7), Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(cx, cy, 6);
+        dc.setColor(mixColor(dark, light, 0.62), Graphics.COLOR_TRANSPARENT);   // hand collet
+        dc.fillCircle(cx, cy, 7);
     }
 
     // Sharp-edged blade hand: widest at the centre and tapering to a two-facet spear
@@ -521,7 +544,7 @@ class VenuWatchFaceView extends WatchUi.WatchFace {
     }
 
     // Point t along the hand from the centre and w across it (positive = clockwise side).
-    private function handPt(cx as Number, cy as Number, dx as Numeric, dy as Numeric,
+    private function handPt(cx as Numeric, cy as Numeric, dx as Numeric, dy as Numeric,
             t as Numeric, w as Numeric) as Point2D {
         return [cx + t * dx - w * dy, cy + t * dy + w * dx];
     }

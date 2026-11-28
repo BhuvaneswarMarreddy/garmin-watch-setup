@@ -70,6 +70,7 @@
             <listEntry value="1">@Strings.TexWashi</listEntry>
             <listEntry value="2">@Strings.TexSnowfall</listEntry>
             <listEntry value="3">@Strings.TexBirch</listEntry>
+            <listEntry value="4">@Strings.TexWindswept</listEntry>
         </settingConfig>
     </setting>
 

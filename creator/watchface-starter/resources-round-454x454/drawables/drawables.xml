@@ -5,4 +5,5 @@
     <bitmap id="TexWashi" filename="tex_washi.png" dithering="none" packingFormat="png" />
     <bitmap id="TexSnowfall" filename="tex_snowfall.png" dithering="none" packingFormat="png" />
     <bitmap id="TexBirch" filename="tex_birch.png" dithering="none" packingFormat="png" />
+    <bitmap id="TexWindswept" filename="tex_windswept.png" dithering="none" packingFormat="png" />
 </drawables>
